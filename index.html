@@ -64,6 +64,8 @@
   </div>
   <button id="jogar" class="forte" type="submit">Jogar</button>
   <button id="como" class="link" type="button">Como se joga</button>
+  <button id="maisJogos" class="link" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button>
+  <versao-tito jogo="rouba-bandeira"></versao-tito>
 </form></section>
 
 <section id="regras" class="cartaz" hidden aria-labelledby="tr"><h2 id="tr">Como se joga</h2>
@@ -88,7 +90,7 @@
     <tr><th>Girar câmera</th><td>Analógico direito</td><td>Mouse (V ajusta)</td><td>Lado direito</td></tr></tbody></table>
   <button class="forte" id="entendi" type="button">Entendi</button></section>
 
-<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fv"></p><button id="deNovo" class="forte" type="button">Jogar de novo</button><button id="mudar" type="button">Mudar opções</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fv"></p><button id="deNovo" class="forte" type="button">Jogar de novo</button><button id="mudar" type="button">Mudar opções</button><button type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button></section>
 <section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="pausaCam" type="button">Câmera</button><button id="passeBt" type="button">Passar a bandeira: desligado</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Sair para o menu</button></section>
 <section id="camera" hidden aria-labelledby="tc"><h2 id="tc">Câmera</h2>
   <fieldset><legend>Tipo de visão</legend><div id="visoes">
@@ -105,5 +107,6 @@
 <script type="module">
 import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
 </script>
+<script async src="https://enosgomes.github.io/tito-games/js/versao.js"></script>
 </body>
 </html>

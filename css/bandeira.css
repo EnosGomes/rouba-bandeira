@@ -58,3 +58,6 @@ fieldset{border:0;padding:0;margin:0}legend{font:400 20px/1.1 var(--t);padding:0
 body.regulando #jogando>:not(#nomes){visibility:hidden}
 @media(max-width:760px) and (orientation:portrait){#camera{top:auto;right:0;bottom:0;width:100%;border-radius:18px 18px 0 0;padding:14px 18px calc(14px + var(--sb));gap:6px}#camera h2{display:none}#visoes{grid-template-columns:repeat(4,1fr)}#visoes span{font-size:17px}.reg input{height:34px}#camera .pe{margin-top:4px}}
 @media(max-height:480px){#camera{padding:10px 14px;gap:4px}#camera h2{display:none}#visoes{grid-template-columns:repeat(4,1fr);gap:4px}#visoes span{font-size:15px;min-height:42px}#camera{width:min(370px,52vw)}#camera legend{display:none}.reg{font-size:17px}.reg input{height:30px}.pe .forte,.pe button{min-height:44px;font-size:20px}}
+
+/* versão do jogo, contada pelo GitHub */
+versao-tito{font:600 16px/1.2 Nunito,sans-serif}versao-tito:empty{display:none}
