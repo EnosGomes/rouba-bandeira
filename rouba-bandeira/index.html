@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rouba-Bandeira</title>
+<meta name="claude:search" content="Rouba-Bandeira, brincadeira de rua brasileira em 3D e terceira pessoa. Dois times de 5 numa rua de bairro ao entardecer ou no ginásio Castelinho: entre no campo rival, pegue a bandeira e volte sem ser pego; quem é pego fica colado até um colega salvar. Jogue com uma criança e bots, ou troque entre as cinco com RB e LB, R1 e L1. Parecido com pique-bandeira, bandeirinha e capture the flag.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/bandeira.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+</head>
+<body data-fase="menu">
+<canvas id="tela" aria-label="O campo de jogo em 3D"></canvas>
+<p id="carregando">Riscando o campo no asfalto...</p>
+
+<div id="jogando" hidden>
+  <div id="placar"><span class="p0"><b>Azul</b><i id="pl0">0</i></span><span class="p1"><i id="pl1">0</i><b>Vermelho</b></span></div>
+  <div id="time"><button id="ant" type="button" aria-label="Jogador anterior"></button><div id="chips"></div><button id="prox" type="button" aria-label="Próximo jogador"></button></div>
+  <button id="tat" type="button"></button>
+  <div id="rivais" aria-label="Rivais em jogo"><span id="dots"></span></div>
+  <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
+  <button id="abreCam" type="button" aria-label="Câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <canvas id="mapa" width="200" height="320" aria-hidden="true"></canvas>
+  <p id="fala" role="status"></p>
+  <div id="nomes" aria-hidden="true"></div>
+  <div id="seta" aria-hidden="true" hidden><i></i><b>Bandeira</b></div>
+  <div id="folego"><i></i><span>Fôlego</span></div>
+  <button id="b2" type="button"><span>Trocar</span><kbd>E</kbd></button>
+  <button id="b3" type="button" hidden><span>Passar</span><kbd>G</kbd></button>
+  <button id="b1" type="button"><span>Bote</span><kbd>Espaço</kbd></button>
+  <div id="alavanca" aria-hidden="true" hidden><i></i></div>
+</div>
+
+<section id="menu" hidden aria-labelledby="titulo"><form id="opcoes">
+  <h1 id="titulo">Rouba-Bandeira</h1>
+  <p>Entre no campo deles, pegue a bandeira e volte sem ninguém encostar em você.</p>
+  <fieldset><legend>Quem você controla</legend><div class="seg">
+    <label><input type="radio" name="modo" id="modo-eu" value="eu"><span>Só eu</span></label>
+    <label><input type="radio" name="modo" id="modo-troca" value="troca"><span>Troco de jogador</span></label>
+    <label><input type="radio" name="modo" id="modo-tudo" value="tudo"><span>O time todo</span></label></div><small id="aj-modo"></small></fieldset>
+  <fieldset><legend>Quando alguém é pego</legend><div class="seg">
+    <label><input type="radio" name="pego" id="pego-cola" value="cola"><span>Fica colado</span></label>
+    <label><input type="radio" name="pego" id="pego-volta" value="volta"><span>Volta ao campo</span></label></div><small id="aj-pego"></small></fieldset>
+  <div class="dupla meio">
+  <fieldset><legend>Onde</legend><div class="seg">
+    <label><input type="radio" name="mapa" id="mapa-rua27" value="rua27"><span>Rua 27</span></label>
+    <label><input type="radio" name="mapa" id="mapa-castelinho" value="castelinho"><span>Castelinho</span></label></div></fieldset>
+  <fieldset><legend>Passar a bandeira</legend><div class="seg">
+    <label><input type="radio" name="passe" id="passe-nao" value="nao"><span>Não</span></label>
+    <label><input type="radio" name="passe" id="passe-sim" value="sim"><span>Sim</span></label></div></fieldset>
+  </div>
+  <div class="dupla">
+  <fieldset><legend>Pontos</legend><div class="seg">
+    <label><input type="radio" name="pontos" id="pontos-1" value="1"><span>1</span></label>
+    <label><input type="radio" name="pontos" id="pontos-3" value="3"><span>3</span></label>
+    <label><input type="radio" name="pontos" id="pontos-5" value="5"><span>5</span></label></div></fieldset>
+  <fieldset><legend>Dificuldade</legend><div class="seg">
+    <label><input type="radio" name="dif" id="dif-facil" value="facil"><span>Fácil</span></label>
+    <label><input type="radio" name="dif" id="dif-medio" value="medio"><span>Médio</span></label>
+    <label><input type="radio" name="dif" id="dif-dificil" value="dificil"><span>Difícil</span></label></div></fieldset>
+  </div>
+  <button id="jogar" class="forte" type="submit">Jogar</button>
+  <button id="como" class="link" type="button">Como se joga</button>
+</form></section>
+
+<section id="regras" class="cartaz" hidden aria-labelledby="tr"><h2 id="tr">Como se joga</h2>
+  <ol>
+    <li><b>Seu campo é seguro.</b> No campo dos rivais, qualquer um deles pode encostar e pegar você.</li>
+    <li><b>Roube a bandeira</b> da roda no fundo e traga até passar a linha do meio: um ponto.</li>
+    <li><b>Dentro da roda é pique.</b> Ninguém pega você ali, mas só por 4 segundos.</li>
+    <li><b>Colou?</b> Fica parado até um colega encostar. Se o time inteiro colar, o ponto é do outro lado.</li>
+    <li><b>Drible e bote.</b> É o mesmo botão: no campo deles você escapa de lado, no seu você se joga para pegar.</li>
+    <li><b>Passe (opcional).</b> Ligue no menu ou na pausa. Só vale entre colegas no campo deles; se cair ou um rival cortar, a bandeira volta.</li>
+  </ol>
+  <table><thead><tr><th></th><th>Controle</th><th>Teclado</th><th>Celular</th></tr></thead><tbody>
+    <tr><th>Andar</th><td>Analógico</td><td>WASD</td><td>Lado esquerdo</td></tr>
+    <tr><th>Correr</th><td>RT / R2 ou B / ○</td><td>Shift</td><td>Arraste mais longe</td></tr>
+    <tr><th>Drible ou bote</th><td>A / ✕</td><td>Espaço</td><td>Botão</td></tr>
+    <tr><th>Trocar</th><td>LB RB / L1 R1</td><td>Q E ou 1 a 5</td><td>Trocar ou números</td></tr>
+    <tr><th>Passar ou pedir a bandeira</th><td>X / □</td><td>G</td><td>Botão</td></tr>
+    <tr><th>Tática do time</th><td>Y / △</td><td>F</td><td>Botão Time</td></tr>
+    <tr><th>Girar câmera</th><td>Analógico direito</td><td>Mouse</td><td>Lado direito</td></tr></tbody></table>
+  <button class="forte" id="entendi" type="button">Entendi</button></section>
+
+<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fv"></p><button id="deNovo" class="forte" type="button">Jogar de novo</button><button id="mudar" type="button">Mudar opções</button></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="pausaCam" type="button">Câmera</button><button id="passeBt" type="button">Passar a bandeira: desligado</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Sair para o menu</button></section>
+<section id="camera" hidden aria-labelledby="tc"><h2 id="tc">Câmera</h2>
+  <fieldset><legend>Tipo de visão</legend><div id="visoes">
+    <label><input type="radio" name="visao" id="v-costas" value="costas"><span>Atrás de você</span></label>
+    <label><input type="radio" name="visao" id="v-cima" value="cima"><span>De cima</span></label>
+    <label><input type="radio" name="visao" id="v-rua" value="rua"><span>Rua inteira</span></label>
+    <label><input type="radio" name="visao" id="v-topo" value="topo"><span>Topo</span></label></div></fieldset>
+  <label class="reg" for="camEixo"><span>Eixo (giro)</span><output id="oEixo" for="camEixo"></output><input id="camEixo" type="range" min="-180" max="180" step="1"></label>
+  <label class="reg" for="camAng"><span>Ângulo (inclinação)</span><output id="oAng" for="camAng"></output><input id="camAng" type="range" min="10" max="89" step="1"></label>
+  <label class="reg" for="camDist"><span>Distância</span><output id="oDist" for="camDist"></output><input id="camDist" type="range" min="4" max="40" step="0.5"></label>
+  <div class="pe"><button id="camPadrao" type="button">Padrão</button><button id="camPronto" class="forte" type="button">Pronto</button></div></section>
+<b id="grito" aria-hidden="true" hidden></b>
+<noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
+<script type="module">
+import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
+</script>
+</body>
+</html>
