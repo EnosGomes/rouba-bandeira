@@ -60,6 +60,9 @@ export class Boneco {
     else if (po === 'bote') { y = .5; incl = .62; cab = -.35; B = [-1.7, -1.7]; Bz = [.05, .05]; A = [-.1, -.1]; P = [-1.1, .75]; J = [.7, .35]; }
     else if (po === 'drible') { y = .5; incl = .22; B = [-.9, .7]; Bz = [.75, .75]; A = [-.9, -.9]; P = [-.75, .55]; J = [.8, .6]; gx = .5; }
     else if (po === 'pronto' && this.v <= .2) { y = .52; incl = .24; cab = -.2; B = [-.55, -.55]; Bz = [.42, .42]; A = [-.6, -.6]; P = [-.5, -.5]; J = [.62, .62]; }
+    else if (po === 'pulo') { y = .62; incl = .12; cab = -.12; B = [-2.2, -2.2]; Bz = [.75, .75]; A = [-.3, -.3]; P = [-1.15, -.5]; J = [1.35, 1.15]; gx = 0; }
+    else if (po === 'baixo') { const m = this.v > .2 ? s * .3 : 0; y = .37; incl = .5; cab = -.3; B = [-.75, -.75]; Bz = [.3, .3]; A = [-1.1, -1.1]; P = [-1.35 + m, -1.35 - m]; J = [1.85, 1.85]; gx = 0; }
+    if (this.leva && po !== 'bandeira') { B[1] = -2.55; Bz[1] = .12; A[1] = -.35; }
     const k = Math.min(1, dt * 16), L = (o, p, v) => { o[p] += (v - o[p]) * k; };
     L(this.q.position, 'y', y); L(this.q.rotation, 'x', incl); L(this.q.rotation, 'y', gx); L(this.cab.rotation, 'x', cab - incl * .6); L(this.cab.rotation, 'y', -gx * .8); L(b0.rotation, 'x', B[0]); L(b1.rotation, 'x', B[1]); L(b0.rotation, 'z', -Bz[0]); L(b1.rotation, 'z', Bz[1]); L(b0.j.rotation, 'x', A[0]); L(b1.j.rotation, 'x', A[1]);
     if (this.golpe > 0) { const g = 1 - this.golpe / .32; b1.rotation.x = -3 + g * 3.4; b1.j.rotation.x = -.9 * (1 - g); this.q.rotation.y = .5 - g; }

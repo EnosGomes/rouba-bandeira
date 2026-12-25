@@ -5,20 +5,22 @@ export const rnd = (a, b) => a + random() * (b - a), clamp = (v, a, b) => max(a,
 /* o campo: meia largura, meio comprimento, onde fica a bandeira e o raio da roda */
 export const LX = 9.4, LZ = 15.6, BZ = 12.4, RODA = 1.8;
 /* o que dá para afinar: velocidades em m/s, tempos em segundos, distâncias em metros */
-export const TUNE = { anda: 4.9, corre: 6.5, comBandeira: .92, cola: .8, colaBote: 1.25, salva: .95, pega: .75, piquePeloTempo: 4, livre: 2, castigo: 7 };
+export const TUNE = { anda: 4.9, corre: 6.5, comBandeira: .92, cola: .8, colaBote: 1.25, salva: .95, pega: .75, paciencia: 4, livre: 2, castigo: 7, pulo: .62, altura: .8, baixo: .45, folegoBaixo: 1 };
 const DIF = { facil: { vel: .9, pensa: .34, bote: .35, drible: .25, ataque: 1 }, medio: { vel: .97, pensa: .2, bote: .6, drible: .5, ataque: 2 }, dificil: { vel: 1, pensa: .13, bote: .72, drible: .7, ataque: 2 } };
 export const TATICAS = ['equilibra', 'ataca', 'defende'];
 /* modo: 'eu' = uma criança só; 'troca' = você troca e os outros jogam sozinhos; 'tudo' = você troca e os outros esperam parados.
    passe: 'sim' deixa jogar a bandeira para um colega (nasce desligado). mapa só muda o desenho.
    pego: 'cola' = fica colado até um colega encostar; 'volta' = volta para o fundo do próprio campo */
 export const J = { S: null, eu: null, demo: true, opt: { modo: 'troca', pego: 'cola', pontos: '3', dif: 'medio', passe: 'nao', mapa: 'rua27' }, ev: () => {}, nomes: [[], []] };
-export const input = { x: 0, z: 0, corre: false };
+export const input = { x: 0, z: 0, corre: false, baixa: false };
 const ev = (n, d) => J.demo && n !== 'novo' ? 0 : J.ev(n, d);
 export const lado = t => t ? -1 : 1, livres = t => J.S.pl.filter(p => p.t === t && p.e === 'livre');
 /* no campo do adversário? */
 export const fora = p => p.z * lado(p.t) < -.1;
 const naRoda = p => hypot(p.x, p.z + lado(p.t) * BZ) < RODA;
-export const protegido = p => p.inv > 0 || naRoda(p) && p.pique < TUNE.piquePeloTempo;
+/* a roda da bandeira é área protegida: lá dentro (ou com o pé na linha) ninguém é colado, sem limite de tempo */
+export const naArea = p => fora(p) && hypot(p.x, p.z + lado(p.t) * BZ) < RODA + .3;
+export const protegido = p => p.inv > 0 || naArea(p);
 const cfg = t => t === 0 && !J.auto ? DIF.medio : DIF[J.opt.dif];
 
 export function novo(demo) {
@@ -28,14 +30,14 @@ export function novo(demo) {
 }
 function arruma() {
   const S = J.S; S.modo = 'conta'; S.t = 0; S.num = 4; S.pens = [0, 0]; S.vence = null; S.trocaEm = 0;
-  for (const p of S.pl) { const s = lado(p.t); Object.assign(p, { x: [0, -3.4, 3.4, -6.6, 6.6][p.i] * s, z: s * [3.4, 5.2, 5.2, 8.2, 8.2][p.i], vx: 0, vz: 0, fx: 0, fz: -s, e: 'livre', fol: 1, cansou: false, inv: 0, pique: 0, bote: 0, drible: 0, rec: 0, cd: 0, dx: 0, dz: 0, papel: 'def', alvo: null, pensa: rnd(0, .3), espera: rnd(.5, 3), vai: { x: 0, z: 0, corre: false }, lad: random() < .5 ? -1 : 1 }); }
+  for (const p of S.pl) { const s = lado(p.t); Object.assign(p, { x: [0, -3.4, 3.4, -6.6, 6.6][p.i] * s, z: s * [3.4, 5.2, 5.2, 8.2, 8.2][p.i], vx: 0, vz: 0, fx: 0, fz: -s, e: 'livre', fol: 1, cansou: false, inv: 0, pique: 0, pula: 0, y: 0, cdp: 0, baixo: false, tb: 0, agacha: 0, esq: 0, bote: 0, drible: 0, rec: 0, cd: 0, dx: 0, dz: 0, papel: 'def', alvo: null, pensa: rnd(0, .3), espera: rnd(.5, 3), vai: { x: 0, z: 0, corre: false }, lad: random() < .5 ? -1 : 1 }); }
   for (const b of S.band) { b.by = null; b.x = 0; b.z = lado(b.t) * BZ; b.volta = 0; b.voa = null; b.y = 0; b.ox = b.x; b.oz = b.z; }
 }
 export function step(dt) {
   const S = J.S; S.t += dt;
   if (S.modo === 'conta') { const n = 3 - Math.floor(S.t / .7); if (n !== S.num) { S.num = n; if (n > 0) ev('conta', n); else { S.modo = 'joga'; S.t = 0; ev('valeu'); } } }
   else if (S.modo === 'ponto') { if (S.t > 3.4) { if (S.placar[S.vence] >= +J.opt.pontos) { S.modo = 'fim'; S.t = 0; ev('fim', S.vence); } else { arruma(); ev('rodada'); } } }
-  if (S.modo !== 'joga') { for (const p of S.pl) { p.vx *= .88; p.vz *= .88; p.x += p.vx * dt; p.z += p.vz * dt; p.bote = p.drible = 0; } return; }
+  if (S.modo !== 'joga') { for (const p of S.pl) { p.vx *= .88; p.vz *= .88; p.x += p.vx * dt; p.z += p.vz * dt; p.bote = p.drible = 0; p.pula = 0; p.y *= .8; p.baixo = false; } return; }
   for (let t = 0; t < 2; t++) if ((S.pens[t] -= dt) <= 0) { S.pens[t] = .4; papeis(t); }
   for (const p of S.pl) mexe(p, dt);
   empurra(); toques(); bandeiras(dt); if (S.modo !== 'joga') return;
@@ -47,20 +49,22 @@ function ponto(t, como, quem) { const S = J.S; S.placar[t]++; S.vence = t; S.mod
 
 /* ================= MOVIMENTO ================= */
 function mexe(p, dt) {
-  for (const k of ['inv', 'bote', 'drible', 'rec', 'cd']) if (p[k] > 0) p[k] = max(0, p[k] - dt);
+  for (const k of ['inv', 'bote', 'drible', 'rec', 'cd', 'pula', 'cdp', 'agacha', 'esq']) if (p[k] > 0) p[k] = max(0, p[k] - dt);
   if (p.e === 'colado') { p.vx = p.vz = 0; return; }
   const S = J.S, s = lado(p.t); let q = p.vai, meu = p === J.eu;
   if (p.e === 'volta') { const dz = s * (LZ - 1.6) - p.z; q = { x: 0, z: abs(dz) < .4 ? 0 : Math.sign(dz) * .8, corre: false }; if (abs(dz) < .6 && (p.cast -= dt) <= 0) { p.e = 'livre'; p.fol = 1; ev('voltou', p); } }
   else if (meu) q = input; else if (p.t === 0 && !J.auto && !J.demo && J.opt.modo === 'tudo') q = p.vai = { x: 0, z: 0, corre: false }; else if ((p.pensa -= dt) <= 0) { p.pensa = cfg(p.t).pensa * rnd(.7, 1.3); pensa(p); q = p.vai; }
+  /* pulo e agachar. A esquiva por baixo dura 1 segundo e se recupera em pé */
+  p.y = p.pula > 0 ? sin((1 - p.pula / TUNE.pulo) * PI) * TUNE.altura : 0; p.baixo = p.e === 'livre' && p.pula <= 0 && p.bote <= 0 && p.drible <= 0 && (meu ? !!input.baixa : p.agacha > 0); p.tb = clamp(p.tb + (p.baixo ? dt : -dt * .6), 0, TUNE.folegoBaixo);
   let l = hypot(q.x, q.z), x = q.x, z = q.z; if (l > 1) { x /= l; z /= l; l = 1; }
-  if (p.fol <= 0) p.cansou = true; if (p.fol > .3) p.cansou = false; const corre = q.corre && !p.cansou && l > .3; p.corre = corre;
+  if (p.fol <= 0) p.cansou = true; if (p.fol > .3) p.cansou = false; const corre = q.corre && !p.cansou && !p.baixo && l > .3; p.corre = corre;
   if (p.e !== 'volta') p.fol = clamp(p.fol + (corre ? -dt / 3.4 : dt / (l > .3 ? 6 : 3.6)), 0, 1);
-  let v = corre ? TUNE.corre : TUNE.anda; if (S.band[1 - p.t].by === p) v *= TUNE.comBandeira; if (!meu) v *= cfg(p.t).vel; if (p.rec > 0) v *= .35;
+  let v = corre ? TUNE.corre : TUNE.anda; if (S.band[1 - p.t].by === p) v *= TUNE.comBandeira; if (!meu) v *= cfg(p.t).vel; if (p.rec > 0) v *= .35; if (p.baixo) v *= TUNE.baixo;
   if (p.bote > 0 || p.drible > 0) { p.vx = p.dx; p.vz = p.dz; } else { const k = min(1, dt * (l > .1 ? 9 : 12)); p.vx += (x * v - p.vx) * k; p.vz += (z * v - p.vz) * k; if (l > .15) { p.fx = x / l; p.fz = z / l; } }
   p.x = clamp(p.x + p.vx * dt, -LX + .2, LX - .2); p.z = clamp(p.z + p.vz * dt, -LZ + .2, LZ - .2);
-  /* dentro da roda ninguém cola, mas só por uns segundos. Quem defende não pisa na própria roda enquanto valer o pique */
-  if (naRoda(p)) { const a = p.pique; p.pique += dt; if (a < TUNE.piquePeloTempo && p.pique >= TUNE.piquePeloTempo) ev('acabouPique', p); } else p.pique = 0;
-  if (p.e === 'livre' && !S.pl.some(a => a.t !== p.t && a.e === 'livre' && a.pique >= TUNE.piquePeloTempo)) { const bz = s * BZ, d = hypot(p.x, p.z - bz), R = RODA + .35; if (d < R) { const k = R / (d || 1); p.x = (p.x || .01) * k; p.z = bz + (p.z - bz) * k; } }
+  /* p.pique só conta há quanto tempo está na roda: serve para os bots não morarem lá. Quem defende nunca pisa na própria roda */
+  if (naArea(p)) { if (!p.pique) ev('entrouRoda', p); p.pique += dt; } else p.pique = 0;
+  if (p.e === 'livre') { const bz = s * BZ, d = hypot(p.x, p.z - bz), R = RODA + .6; if (d < R) { const k = R / (d || 1); p.x = (p.x || .01) * k; p.z = bz + (p.z - bz) * k; } }
 }
 function empurra() { const P = J.S.pl; for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) { const a = P[i], b = P[j]; if (a.t !== b.t && a.e !== 'colado' && b.e !== 'colado' || a.e === 'volta' || b.e === 'volta') continue; const d = dist(a, b), R = .62; if (d < R) { const k = (R - d) / 2 / (d || .01), x = (a.x - b.x || .01) * k, z = (a.z - b.z) * k; if (a.e !== 'colado') { a.x += x; a.z += z; } if (b.e !== 'colado') { b.x -= x; b.z -= z; } } } }
 /* o botão de ação: no seu campo é bote, no campo deles é drible */
@@ -71,37 +75,42 @@ export function age(p = J.eu, x = input.x, z = input.z) {
   p.fx = x; p.fz = z;
 }
 
+/* pular escapa do bote (que vem por baixo) e alcança passe alto; agachar escapa do braço de quem está em pé */
+export function pula(p = J.eu) { if (!p || J.S.modo !== 'joga' || p.e !== 'livre' || p.pula > 0 || p.cdp > 0 || p.bote > 0 || p.drible > 0 || p.rec > 0 || p.fol < .1) return; p.pula = TUNE.pulo; p.cdp = 1; p.agacha = 0; p.fol = max(0, p.fol - .12); ev('pulou', p); }
+const esquiva = (a, d) => d.bote > 0 ? a.y > .25 && 'Por cima!' : a.baixo && a.tb < TUNE.folegoBaixo && 'Por baixo!';
+
 /* ================= COLAR, SALVAR E ROUBAR ================= */
 function toques() {
   const S = J.S;
   for (const a of S.pl) { if (a.e !== 'livre' || !fora(a) || protegido(a)) continue;
-    for (const d of S.pl) if (d.t !== a.t && d.e === 'livre' && !fora(d) && !(d.rec > 0 && d.bote <= 0) && dist(a, d) < (d.bote > 0 ? TUNE.colaBote : TUNE.cola)) { cola(a, d); break; } }
+    for (const d of S.pl) if (d.t !== a.t && d.e === 'livre' && !fora(d) && !(d.rec > 0 && d.bote <= 0) && dist(a, d) < (d.bote > 0 ? TUNE.colaBote : TUNE.cola)) { const q = esquiva(a, d); if (q) { if (a.esq <= 0) { a.esq = .9; ev('escapou', { p: a, q }); } continue; } cola(a, d); break; } }
   for (const c of S.pl) if (c.e === 'colado') for (const a of S.pl) if (a.t === c.t && a.e === 'livre' && dist(a, c) < TUNE.salva) { c.e = 'livre'; c.inv = TUNE.livre; c.pensa = 0; c.papel = 'def'; c.espera = rnd(1, 3); a.inv = max(a.inv, .7); ev('salvo', c); break; }
 }
-function cola(a, d) { const b = J.S.band[1 - a.t], tinha = b.by === a; if (tinha) { b.by = null; b.volta = .7; b.ox = a.x; b.oz = a.z; } a.e = J.opt.pego === 'cola' ? 'colado' : 'volta'; a.vx = a.vz = 0; a.drible = 0; a.cast = TUNE.castigo; d.golpe = .32; ev('pego', { p: a, d, tinha }); }
+function cola(a, d) { const b = J.S.band[1 - a.t], tinha = b.by === a; if (tinha) { b.by = null; b.volta = .7; b.ox = a.x; b.oz = a.z; } a.e = J.opt.pego === 'cola' ? 'colado' : 'volta'; a.vx = a.vz = 0; a.drible = a.pula = a.y = a.agacha = 0; a.baixo = false; a.cast = TUNE.castigo; d.golpe = .32; ev('pego', { p: a, d, tinha }); }
 function bandeiras(dt) {
   const S = J.S;
   for (const b of S.band) { const s = lado(b.t), bz = s * BZ;
     if (b.by) { const p = b.by; b.x = p.x; b.z = p.z; if (!fora(p) && p.z * lado(p.t) > .15) return ponto(p.t, 'bandeira', p); continue; }
     if (b.voa) { voando(b, dt); continue; }
     if (b.volta > 0) { b.volta = max(0, b.volta - dt); const k = 1 - b.volta / .7; b.x = b.ox * (1 - k); b.z = b.oz + (bz - b.oz) * k; continue; }
-    b.x = 0; b.z = bz; for (const p of S.pl) if (p.t !== b.t && p.e === 'livre' && dist(p, b) < TUNE.pega) { b.by = p; p.pique = max(p.pique, TUNE.piquePeloTempo - 2.2); p.pensa = 0; ev('roubou', p); break; } }
+    b.x = 0; b.z = bz; for (const p of S.pl) if (p.t !== b.t && p.e === 'livre' && dist(p, b) < TUNE.pega) { b.by = p; p.pique = max(p.pique, TUNE.paciencia - 2.2); p.pensa = 0; ev('roubou', p); break; } }
 }
 
 /* ================= PASSAR A BANDEIRA ================= */
 /* só entre colegas que estão no campo dos rivais: ninguém joga a bandeira por cima da linha */
-export const podePassar = () => J.opt.passe === 'sim' && J.S.modo === 'joga' && J.eu?.e === 'livre' && fora(J.eu) ? (J.S.band[1].by === J.eu ? 'Passar' : J.S.band[1].by ? 'Pedir' : '') : '';
+export const podePassar = () => J.opt.passe === 'sim' ? rotuloPasse() : '';
+export const rotuloPasse = () => J.S.modo === 'joga' && J.eu?.e === 'livre' && fora(J.eu) ? (J.S.band[1].by === J.eu ? 'Passar' : J.S.band[1].by ? 'Pedir' : '') : '';
 const colegas = p => J.S.pl.filter(a => a.t === p.t && a !== p && a.e === 'livre' && fora(a) && dist(a, p) < 11 && dist(a, p) > 1.1);
 function joga(p, a) { const b = J.S.band[1 - p.t], d = max(.32, dist(p, a) / 11); b.by = null; b.voa = { x: p.x, z: p.z, t: 0, d, de: p, para: a, h: .5 + dist(p, a) * .13 }; p.golpe = .32; p.fx = (a.x - p.x) / (dist(a, p) || 1); p.fz = (a.z - p.z) / (dist(a, p) || 1); a.pensa = 0; ev('passou', { p, a }); return true; }
 export function passa(x = input.x, z = input.z) {
-  const q = podePassar(); if (!q) return false; const p = J.S.band[1].by; if (q === 'Pedir') { if (dist(p, J.eu) < 11) return joga(p, J.eu); ev('longe'); return false; }
+  if (J.S.modo !== 'joga') return false; if (J.opt.passe !== 'sim') { ev('semPasse'); return false; } const q = podePassar(); if (!q) { ev('semBandeira'); return false; } const p = J.S.band[1].by; if (q === 'Pedir') { if (dist(p, J.eu) < 11) return joga(p, J.eu); ev('longe'); return false; }
   const l = hypot(x, z), ux = l > .2 ? x / l : p.fx, uz = l > .2 ? z / l : p.fz, L = colegas(p).map(a => ({ a, v: ((a.x - p.x) * ux + (a.z - p.z) * uz) / dist(a, p) * 6 - dist(a, p) * .3 })).sort((a, b) => b.v - a.v); if (!L.length) { ev('ninguem'); return false; } return joga(p, L[0].a);
 }
 function voando(b, dt) {
   const v = b.voa, S = J.S; v.t += dt; const k = min(1, v.t / v.d), a = v.para; b.x = v.x + (a.x - v.x) * k; b.z = v.z + (a.z - v.z) * k; b.y = sin(k * PI) * v.h; if (k < .45) return;
   const fim = () => { b.voa = null; b.y = 0; }, cai = () => { fim(); b.volta = .7; b.ox = b.x; b.oz = b.z; };
-  for (const d of S.pl) if (d.t === b.t && d.e === 'livre' && b.y < 1.25 && dist(d, b) < .95) { cai(); d.golpe = .32; ev('cortou', d); return; }
-  for (const q of S.pl) if (q.t !== b.t && q !== v.de && q.e === 'livre' && fora(q) && b.y < 1.1 && dist(q, b) < .9) { fim(); b.by = q; q.pensa = 0; ev('recebeu', q); if (v.de === J.eu) assume(q); return; }
+  for (const d of S.pl) if (d.t === b.t && d.e === 'livre' && b.y < 1.25 + d.y && dist(d, b) < .95) { cai(); d.golpe = .32; ev('cortou', d); return; }
+  for (const q of S.pl) if (q.t !== b.t && q !== v.de && q.e === 'livre' && fora(q) && b.y < 1.1 + q.y && dist(q, b) < .9) { fim(); b.by = q; q.pensa = 0; ev('recebeu', q); if (v.de === J.eu) assume(q); return; }
   if (k >= 1) { cai(); ev('caiu'); }
 }
 
@@ -137,9 +146,11 @@ function foge(p, ax, az, medo = 1) {
 function pensa(p) {
   const S = J.S, s = lado(p.t), c = cfg(p.t), perto = S.pl.filter(d => d.t !== p.t && d.e === 'livre').sort((a, b) => dist(a, p) - dist(b, p))[0], dp = perto ? dist(perto, p) : 99;
   const finta = r => { if (fora(p) && !protegido(p) && dp < 1.75 && p.cd <= 0 && p.fol > .2 && random() < c.drible) age(p, r.x, r.z); };
+  /* esquivas: pula o bote, abaixa do braço */
+  if (fora(p) && !protegido(p) && perto) { if (perto.bote > 0 && dp < 2.4 && random() < c.drible * .7) pula(p); else if (dp < 1.3 && p.cd > 0 && p.tb < .3 && random() < c.drible * .4) p.agacha = .5; }
   /* apertado e com um colega livre mais perto de casa: joga a bandeira */
   if (J.opt.passe === 'sim' && S.band[1 - p.t].by === p && fora(p) && dp < 2.4 && random() < .1) { const a = colegas(p).filter(a => a !== J.eu && !S.pl.some(d => d.t !== p.t && d.e === 'livre' && dist(d, a) < 2.2)).sort((a, b) => b.z * s - a.z * s)[0]; if (a && a.z * s > p.z * s - 1) { joga(p, a); return; } }
-  if (p.papel === 'leva') { if (naRoda(p) && p.pique < TUNE.piquePeloTempo - .5 && dp < 3.2) { /* espera a brecha dentro da roda */ const k = p.lad; ate(p, sin(S.t * 2.2) * k, -s * (BZ - 1.1), false); return; } const r = foge(p, clamp(p.x + p.lad * 1.5, -7, 7), s * 2, 1); vao(p, r.x, r.z, true); finta(r); return; }
+  if (p.papel === 'leva') { if (naRoda(p) && p.pique < TUNE.paciencia - .5 && dp < 3.2) { /* espera a brecha dentro da roda */ const k = p.lad; ate(p, sin(S.t * 2.2) * k, -s * (BZ - 1.1), false); return; } const r = foge(p, clamp(p.x + p.lad * 1.5, -7, 7), s * 2, 1); vao(p, r.x, r.z, true); finta(r); return; }
   if (p.papel === 'salva' && p.alvo?.e === 'colado') { const r = foge(p, p.alvo.x, p.alvo.z, .7); vao(p, r.x, r.z, dp < 6 || fora(p)); if (dist(p, p.alvo) < 2) ate(p, p.alvo.x, p.alvo.z, true); finta(r); return; }
   if (p.papel === 'marca' && p.alvo?.e === 'livre' && fora(p.alvo)) { const a = p.alvo, leva = S.band[p.t].by === a, d = dist(p, a);
     if (protegido(a) && naRoda(a)) { /* cerca a roda, do lado da saída */ const k = p.n % 3 - 1, an = k * .75; ate(p, a.x * .6 + sin(an) * 3.1, s * (BZ - cos(an) * 3.1), d > 5); return; }

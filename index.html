@@ -24,9 +24,13 @@
   <div id="nomes" aria-hidden="true"></div>
   <div id="seta" aria-hidden="true" hidden><i></i><b>Bandeira</b></div>
   <div id="folego"><i></i><span>Fôlego</span></div>
+  <div id="botoes">
   <button id="b2" type="button"><span>Trocar</span><kbd>E</kbd></button>
-  <button id="b3" type="button" hidden><span>Passar</span><kbd>G</kbd></button>
-  <button id="b1" type="button"><span>Bote</span><kbd>Espaço</kbd></button>
+  <button id="b3" type="button"><span>Passar</span><kbd>G</kbd></button>
+  <button id="b5" type="button"><span>Abaixar</span><kbd>C</kbd></button>
+  <button id="b4" type="button"><span>Pular</span><kbd>Espaço</kbd></button>
+  <button id="b1" type="button"><span>Bote</span><kbd>R</kbd></button>
+  </div>
   <div id="alavanca" aria-hidden="true" hidden><i></i></div>
 </div>
 
@@ -60,30 +64,31 @@
   </div>
   <button id="jogar" class="forte" type="submit">Jogar</button>
   <button id="como" class="link" type="button">Como se joga</button>
-  <button id="maisJogos" class="link" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button>
-  <versao-tito jogo="rouba-bandeira"></versao-tito>
 </form></section>
 
 <section id="regras" class="cartaz" hidden aria-labelledby="tr"><h2 id="tr">Como se joga</h2>
   <ol>
     <li><b>Seu campo é seguro.</b> No campo dos rivais, qualquer um deles pode encostar e pegar você.</li>
     <li><b>Roube a bandeira</b> da roda no fundo e traga até passar a linha do meio: um ponto.</li>
-    <li><b>Dentro da roda é pique.</b> Ninguém pega você ali, mas só por 4 segundos.</li>
+    <li><b>A roda da bandeira é área protegida.</b> Lá dentro ninguém pode colar você, pelo tempo que quiser.</li>
     <li><b>Colou?</b> Fica parado até um colega encostar. Se o time inteiro colar, o ponto é do outro lado.</li>
     <li><b>Drible e bote.</b> É o mesmo botão: no campo deles você escapa de lado, no seu você se joga para pegar.</li>
+    <li><b>Pular e abaixar.</b> Pule para escapar de um bote. Abaixe para escapar do braço de quem está em pé, por até 1 segundo.</li>
     <li><b>Passe (opcional).</b> Ligue no menu ou na pausa. Só vale entre colegas no campo deles; se cair ou um rival cortar, a bandeira volta.</li>
   </ol>
   <table><thead><tr><th></th><th>Controle</th><th>Teclado</th><th>Celular</th></tr></thead><tbody>
     <tr><th>Andar</th><td>Analógico</td><td>WASD</td><td>Lado esquerdo</td></tr>
-    <tr><th>Correr</th><td>RT / R2 ou B / ○</td><td>Shift</td><td>Arraste mais longe</td></tr>
-    <tr><th>Drible ou bote</th><td>A / ✕</td><td>Espaço</td><td>Botão</td></tr>
+    <tr><th>Correr</th><td>RT / R2</td><td>Shift</td><td>Arraste mais longe</td></tr>
+    <tr><th>Pular</th><td>A / ✕</td><td>Espaço</td><td>Botão</td></tr>
+    <tr><th>Abaixar (segure)</th><td>B / ○</td><td>C</td><td>Botão</td></tr>
+    <tr><th>Drible ou bote</th><td>X / □</td><td>R</td><td>Botão</td></tr>
     <tr><th>Trocar</th><td>LB RB / L1 R1</td><td>Q E ou 1 a 5</td><td>Trocar ou números</td></tr>
-    <tr><th>Passar ou pedir a bandeira</th><td>X / □</td><td>G</td><td>Botão</td></tr>
-    <tr><th>Tática do time</th><td>Y / △</td><td>F</td><td>Botão Time</td></tr>
-    <tr><th>Girar câmera</th><td>Analógico direito</td><td>Mouse</td><td>Lado direito</td></tr></tbody></table>
+    <tr><th>Passar ou pedir a bandeira</th><td>Y / △</td><td>G</td><td>Botão</td></tr>
+    <tr><th>Tática do time</th><td>Seta para cima</td><td>F</td><td>Botão Time</td></tr>
+    <tr><th>Girar câmera</th><td>Analógico direito</td><td>Mouse (V ajusta)</td><td>Lado direito</td></tr></tbody></table>
   <button class="forte" id="entendi" type="button">Entendi</button></section>
 
-<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fv"></p><button id="deNovo" class="forte" type="button">Jogar de novo</button><button id="mudar" type="button">Mudar opções</button><button type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fv"></p><button id="deNovo" class="forte" type="button">Jogar de novo</button><button id="mudar" type="button">Mudar opções</button></section>
 <section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="pausaCam" type="button">Câmera</button><button id="passeBt" type="button">Passar a bandeira: desligado</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Sair para o menu</button></section>
 <section id="camera" hidden aria-labelledby="tc"><h2 id="tc">Câmera</h2>
   <fieldset><legend>Tipo de visão</legend><div id="visoes">
@@ -100,6 +105,5 @@
 <script type="module">
 import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
 </script>
-<script async src="https://enosgomes.github.io/tito-games/js/versao.js"></script>
 </body>
 </html>
