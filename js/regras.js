@@ -9,9 +9,9 @@ export const TUNE = { anda: 4.9, corre: 6.5, comBandeira: .92, cola: .8, colaBot
 const DIF = { facil: { vel: .9, pensa: .34, bote: .35, drible: .25, ataque: 1 }, medio: { vel: .97, pensa: .2, bote: .6, drible: .5, ataque: 2 }, dificil: { vel: 1, pensa: .13, bote: .72, drible: .7, ataque: 2 } };
 export const TATICAS = ['equilibra', 'ataca', 'defende'];
 /* modo: 'eu' = uma criança só; 'troca' = você troca e os outros jogam sozinhos; 'tudo' = você troca e os outros esperam parados.
-   passe: 'sim' deixa jogar a bandeira para um colega (nasce desligado). mapa só muda o desenho.
+   passe: 'sim' deixa jogar a bandeira para um colega (nasce desligado). mapa e item só mudam o desenho.
    pego: 'cola' = fica colado até um colega encostar; 'volta' = volta para o fundo do próprio campo */
-export const J = { S: null, eu: null, demo: true, opt: { modo: 'troca', pego: 'cola', pontos: '3', dif: 'medio', passe: 'nao', mapa: 'rua27' }, ev: () => {}, nomes: [[], []] };
+export const J = { S: null, eu: null, demo: true, opt: { modo: 'troca', pego: 'cola', pontos: '3', dif: 'medio', passe: 'nao', mapa: 'rua27', item: 'bandeira' }, ev: () => {}, nomes: [[], []] };
 export const input = { x: 0, z: 0, corre: false, baixa: false };
 const ev = (n, d) => J.demo && n !== 'novo' ? 0 : J.ev(n, d);
 export const lado = t => t ? -1 : 1, livres = t => J.S.pl.filter(p => p.t === t && p.e === 'livre');
@@ -66,7 +66,7 @@ function mexe(p, dt) {
   if (naArea(p)) { if (!p.pique) ev('entrouRoda', p); p.pique += dt; } else p.pique = 0;
   if (p.e === 'livre') { const bz = s * BZ, d = hypot(p.x, p.z - bz), R = RODA + .6; if (d < R) { const k = R / (d || 1); p.x = (p.x || .01) * k; p.z = bz + (p.z - bz) * k; } }
 }
-function empurra() { const P = J.S.pl; for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) { const a = P[i], b = P[j]; if (a.t !== b.t && a.e !== 'colado' && b.e !== 'colado' || a.e === 'volta' || b.e === 'volta') continue; const d = dist(a, b), R = .62; if (d < R) { const k = (R - d) / 2 / (d || .01), x = (a.x - b.x || .01) * k, z = (a.z - b.z) * k; if (a.e !== 'colado') { a.x += x; a.z += z; } if (b.e !== 'colado') { b.x -= x; b.z -= z; } } } }
+function empurra() { const P = J.S.pl; for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) { const a = P[i], b = P[j]; if (a.t !== b.t && a.e !== 'colado' && b.e !== 'colado' || a.e === 'volta' || b.e === 'volta' || naArea(a) || naArea(b)) continue; /* na área protegida ninguém empurra ninguém para fora */ const d = dist(a, b), R = .62; if (d < R) { const k = (R - d) / 2 / (d || .01), x = (a.x - b.x || .01) * k, z = (a.z - b.z) * k; if (a.e !== 'colado') { a.x += x; a.z += z; } if (b.e !== 'colado') { b.x -= x; b.z -= z; } } } }
 /* o botão de ação: no seu campo é bote, no campo deles é drible */
 export function age(p = J.eu, x = input.x, z = input.z) {
   if (!p || J.S.modo !== 'joga' || p.e !== 'livre' || p.cd > 0 || p.rec > 0) return; let l = hypot(x, z); if (l < .2) { x = p.fx; z = p.fz; l = 1; } x /= l; z /= l;
