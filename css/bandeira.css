@@ -82,3 +82,5 @@ body:not(.visita) .soVisita,.visita .soDono{display:none!important}
 .junto .fala,.fala{z-index:4}
 @media(max-width:1150px) and (min-width:761px){.vista:not(.junto) .fala{top:calc(122px + var(--st))}}
 .lojaT{margin-left:auto;flex:none}
+/* link e versão do Tito Games */
+versao-tito{display:block;align-self:center;text-align:center;font-weight:800;font-size:15px;opacity:.85}versao-tito:empty{display:none}

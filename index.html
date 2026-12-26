@@ -35,6 +35,8 @@
   <button id="jogaOn" class="forte claro" type="button">Online<span>Com amigos, cada um na sua casa</span></button>
   <div class="dupla"><button type="button" data-abre="loja">Loja <em class="moedas"><svg class="moeda" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c9860f"/><circle cx="12" cy="11" r="10" fill="#ffc93c"/><path d="M8 18V5h9l-2.500 3.200L17 11.500H9.800V18z" fill="#c9860f"/></svg><b></b></em></button><button type="button" data-abre="comoJoga">Como se joga</button></div>
   <div class="dupla"><button class="tema" type="button"></button><button class="som" type="button"></button></div>
+  <button class="titoJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button>
+  <versao-tito jogo="rouba-bandeira"></versao-tito>
 </section>
 
 <section id="ajustes" class="lateral" hidden aria-labelledby="tAj">
@@ -95,11 +97,12 @@
   <label class="reg" for="camAng"><span>Ângulo (inclinação)</span><output id="oAng" for="camAng"></output><input id="camAng" type="range" min="10" max="89" step="1"></label>
   <label class="reg" for="camDist"><span>Distância</span><output id="oDist" for="camDist"></output><input id="camDist" type="range" min="4" max="40" step="0.5"></label>
   <div class="pe"><button id="camPadrao" type="button">Padrão</button><button id="camPronto" class="forte" type="button" data-volta>Pronto</button></div></section>
-<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fimMoedas"><em class="moedas grande"><svg class="moeda" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c9860f"/><circle cx="12" cy="11" r="10" fill="#ffc93c"/><path d="M8 18V5h9l-2.500 3.200L17 11.500H9.800V18z" fill="#c9860f"/></svg><b></b></em> <span></span></p><div id="fimTabela"></div><button id="deNovo" class="forte soDono" type="button">Jogar de novo</button><div class="dupla soDono"><button id="trocar" type="button">Mudar os times</button><button id="fimAj" type="button">Ajustes</button></div><button type="button" data-abre="loja">Ir para a loja</button><p class="soVisita">Esperando quem criou a sala.</p><button id="saiSala" class="soVisita" type="button">Sair da sala</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fimMoedas"><em class="moedas grande"><svg class="moeda" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c9860f"/><circle cx="12" cy="11" r="10" fill="#ffc93c"/><path d="M8 18V5h9l-2.500 3.200L17 11.500H9.800V18z" fill="#c9860f"/></svg><b></b></em> <span></span></p><div id="fimTabela"></div><button id="deNovo" class="forte soDono" type="button">Jogar de novo</button><div class="dupla soDono"><button id="trocar" type="button">Mudar os times</button><button id="fimAj" type="button">Ajustes</button></div><button type="button" data-abre="loja">Ir para a loja</button><button class="titoJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button><p class="soVisita">Esperando quem criou a sala.</p><button id="saiSala" class="soVisita" type="button">Sair da sala</button></section>
 <noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
 <script type="module">
 const vai = p => { document.getElementById('cargaBarra').style.transform = `scaleX(${p})`; document.getElementById('cargaBand').style.transform = `translateX(${p * 100}%)`; };
 vai(.12); import('three').then(() => { vai(.45); return import('./js/jogo.js'); }).catch(e => { console.error(e); const c = document.getElementById('cargaTexto'); c.closest('#carregando').hidden = false; c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
 </script>
+<script async src="https://enosgomes.github.io/tito-games/js/versao.js"></script>
 </body>
 </html>
