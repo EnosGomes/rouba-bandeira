@@ -4,7 +4,9 @@
 const E = 90, D = -90, X = 18.2;
 export default {
   id: 'rua27', nome: 'Rua 27',
-  ceu: { alto: '#3f8fd4', baixo: '#ffcb8a', sol: '#ffd3a0', forca: 3.5, ambiente: 1.15 },
+  frase: 'Asfalto, giz e a turma toda na calçada.', poeira: '#a08f82',
+  ceu: { alto: '#3f8fd4', baixo: '#ffcb8a', sol: '#ffd3a0', forca: 3.5, ambiente: 1.15 }, noite: { alto: '#0a0f2c', baixo: '#43346e', sol: '#9db4ff', forca: .85, ambiente: .6 }, lampadas: [[-9.8, 6.7, 2], [9.8, 6.7, -8], [-9.8, 6.7, -18], [9.8, 6.7, 12]],
+  camera: p => p.y > 10 || (Math.abs(p.x) < 13 && p.z < 50 && p.z > -44),
   casas: [
     ['casa', -X, 37, E, { w: 9, d: 7, cor: '#e8788a', faixa: '#fff1da', topo: 'platibanda', esq: '#3f7f8f', porta: 'portao' }],
     ['casa', -X, 27, E, { w: 9.4, d: 7, and: 2, cor: '#f0b63c', faixa: '#fff1da', topo: 'laje', esq: '#2f6b4a', varanda: true, ar: true }],

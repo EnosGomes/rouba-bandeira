@@ -4,8 +4,9 @@ import { CircleGeometry } from 'three';
 const LADO = 6, FUNDO = 7, SOBE = .55, PASSO = .95, XA = 11.9, ZA = 18.9, ZP = 22;
 const pedra = '#d9a066', pedra2 = '#c98d55', faixa = '#8e2f4c', roxo = i => i % 2 ? '#7d6fa8' : '#8f80bb', PI = Math.PI;
 export default {
-  id: 'castelinho', nome: 'Castelinho',
+  id: 'castelinho', nome: 'Castelinho', frase: 'Ginásio com torcida, placar e piso encerado.', ginasio: true,
   ceu: { alto: '#150d28', baixo: '#3a2656', sol: '#fff0d8', forca: 2.7, ambiente: 1.25, nuvem: 0, vista: [70, 260], luz: [-13, 31, 9] },
+  noite: { alto: '#0b0718', baixo: '#241636', sol: '#cfd8ff', forca: 1.75, ambiente: .8, nuvem: 0, vista: [70, 260], luz: [-13, 31, 9] },
   /* onde a câmera pode ficar: dentro da quadra ou acima das cabeças */
   camera: p => p.y > 7.2 || (Math.abs(p.x) < 11 && p.z > -18 && p.z < 21.4) || (p.y > 3 && Math.abs(p.x) < 11.4 && p.z > -18 && p.z < 27),
   constroi(m, teto, { letreiro, placa }) {

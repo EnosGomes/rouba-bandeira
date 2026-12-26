@@ -1,0 +1,24 @@
+import * as THREE from 'three';
+/* PRAIA DO FUTURO: campo riscado na areia, mar batendo no fundo, coqueiro, barraca e jangada. Vem da loja. */
+const PI = Math.PI;
+function coqueiro(m, x, z, h, inc) {
+  m.tp('madeira'); let px = x, y = 0; for (let i = 0; i < 12; i++) { const k = i / 11, nx = x + inc * k * k * 1.9; m.cil(i % 2 ? '#8f6a45' : '#a57d54', (px + nx) / 2, y + h / 24, z, .24 - k * .09, h / 11.4, .2 - k * .09, 0, -(nx - px) * 12 / h * .9, 14); px = nx; y += h / 12; }
+  m.tp('folha'); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + x, L = 2.7 + (i % 3) * .35, c = Math.cos(a), s = Math.sin(a), P = t => [px + c * L * t, y + .25 + t * .95 - t * t * 2.1, z + s * L * t]; m.tubo('#6f8f3a', [P(0), P(.35), P(.7), P(1)], .035, 5); for (let j = 1; j < 13; j++) { const t = j / 13, [ax, ay, az] = P(t), l = .95 * Math.sin(Math.min(1, t * 1.25) * PI * .86) + .18; for (const q of [-1, 1]) m.caixa(j % 2 ? '#4a9a48' : '#3a8640', ax - s * q * l * .46, ay - .2 * l, az + c * q * l * .46, l, .02, .13, -a + PI / 2 * q + q * .5, 0, -.42); } }
+  m.tp('liso'); for (let i = 0; i < 5; i++) m.bola('#6a8f35', px + Math.cos(i * 1.3) * .28, y + .02, z + Math.sin(i * 1.3) * .28, .17, .2, .17, 2);
+}
+function guardaSol(m, x, z, a, b) { m.tp('madeira').cil('#fff1da', x, 1.15, z, .035, 2.3, .035); m.tp('pano'); for (let i = 0; i < 10; i++) m.add(new (G().ConeGeometry)(1.35, .55, 4, 1, true, i * PI / 5, PI / 5), i % 2 ? a : b, x, 2.2, z); m.bola('#ffc93c', x, 2.5, z, .07, .07, .07, 2); m.caixa(a, x + 1.2, .34, z + .3, .7, .06, 1.4, 0, -.06); m.caixa(b, x + 1.2, .7, z - .55, .7, .8, .06, 0, -.45); m.tp('madeira'); for (const q of [-.3, .3]) m.caixa('#c4a27c', x + 1.2 + q, .17, z + .3, .05, .34, 1.3); }
+export default {
+  id: 'praia', nome: 'Praia do Futuro', preco: 350, frase: 'Areia fofa, coqueiro, jangada e mar no fundo.', aberto: true, chao: 'areia', verde: '#ecd19a', poeira: '#e8cf9c', mar: -26, morro: false,
+  ceu: { alto: '#2b8fdc', baixo: '#d4eef6', sol: '#fff0cf', forca: 3.2, ambiente: 1.25 }, noite: { alto: '#0a1636', baixo: '#3b4a86', sol: '#a9c0ff', forca: .9, ambiente: .62 }, lampadas: [[-12.4, 4.6, -6], [12.4, 4.6, -6], [-12.4, 4.6, 9], [12.4, 4.6, 9]],
+  camera: p => p.y > 5 || (Math.abs(p.x) < 13 && p.z > -24 && p.z < 32),
+  pecas: [['caixotes', 13, -2.6, 20, {}], ['banco', -12.8, 1.5, 90, {}], ['poste', -12.9, -6, 90, {}], ['poste', 12.9, -6, -90, {}], ['poste', -12.9, 9, 90, {}], ['poste', 12.9, 9, -90, {}]], casas: [], arvores: [],
+  constroi(m, placa) {
+    for (const q of [[-15.6, -15, 6.6, 1], [-17.8, -4, 7.4, -.6], [16, -14, 7, -1], [18.4, -1, 6.4, .8], [-16.4, 9, 6.8, 1], [17, 12, 7.2, -.9], [-19, 21, 7, 1], [20, 24, 7, -1], [-25, -10, 7.6, .7], [27, -9, 7, -.6]]) coqueiro(m, ...q);
+    guardaSol(m, -15, 2.6, '#d9432f', '#fff1da'); guardaSol(m, -15.4, -8.6, '#1f5fd0', '#ffd23f'); guardaSol(m, 14.6, 4.6, '#1f9a52', '#fff1da'); guardaSol(m, 13.6, 17, '#ee4f93', '#fff1da'); guardaSol(m, -15, 16, '#f07d1f', '#fff1da');
+    /* barraca de palha */ const X = 17.4, Z = -7; m.tp('madeira'); for (const x of [-1.8, 1.8]) for (const z of [-3, 3]) m.cil('#8f6a45', X + x, 1.4, Z + z, .09, 2.8, .08); m.caixa('#c99a52', X - 1.7, .55, Z, .5, 1.1, 6); m.caixa('#e8cf9c', X - 1.75, 1.13, Z, .85, .08, 6.3); m.tp('pano'); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) m.caixa(i % 2 ? '#d9b56a' : '#c79f54', X + s * (2.2 - i * .5), 2.75 + i * .27, Z, .85, .13, 7.4 - i * .3, 0, 0, s * -.5); m.tp('liso'); for (let i = 0; i < 5; i++) m.bola('#6a8f35', X - 1.75, 1.33, Z - 2 + i * .7, .17, .19, .17, 2); placa('BARRACA DA ZEFA', '#d9432f', X - 2.02, 2.35, Z, 4.6, .8, -PI / 2);
+    /* jangadas na beira d'água */ for (const [x, z, c] of [[-6, -22.4, '#fff1da'], [9, -21.8, '#ffc93c'], [-22, -30, '#ee8a5a'], [24, -36, '#fff1da']]) { m.tp('madeira'); for (let i = 0; i < 6; i++) m.cil('#b98a55', x, .2, z - .8 + i * .33, .17, 5.4, .14, 0, PI / 2, 12); m.cil('#8f6a45', x - .5, 2.8, z, .06, 5.3, .04); m.tp('pano'); for (let i = 0; i < 12; i++) m.caixa(c, x + .1 + (12 - i) * .13, 1 + i * .36, z, (12 - i) * .27 + .1, .37, .03); m.tubo('#8f6a45', [[x - .45, .9, z], [x + 1.6, .95, z], [x + 3.3, 1.1, z]], .035, 6); }
+    /* toalhas, castelo de areia e baldinho */ m.tp('pano'); for (let i = 0; i < 7; i++) m.caixa(['#d9432f', '#1f5fd0', '#ffc93c', '#1f9a52'][i % 4], (i % 2 ? 1 : -1) * (12.2 + i * .35), .03, -12 + i * 4.6, .95, .03, 1.9, i * .4); m.tp('concreto'); for (const [x, z, h] of [[0, 0, .5], [.45, .1, .34], [-.4, .15, .38], [.1, .5, .28]]) { m.cil('#dcb87c', 12.4 + x, h / 2, 20 + z, .2, h, .15, 0, 0, 16); m.add(new (G().ConeGeometry)(.17, .22, 16), '#dcb87c', 12.4 + x, h + .1, 20 + z); } m.tp('liso').cil('#dd3429', 13.3, .13, 20.3, .1, .26, .14, 0, 0, 18);
+  },
+  plateia: [[-13.4, 5.2], [-13.2, -4], [13.2, 7.6], [13.4, -11], [-13.4, 12], [13.6, 14.4]], cachorro: [-12.4, 10.6]
+};
+const G = () => THREE;

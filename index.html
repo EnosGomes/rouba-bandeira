@@ -3,101 +3,89 @@
 <head>
 <meta charset="utf-8">
 <title>Rouba-Bandeira</title>
-<meta name="claude:search" content="Rouba-Bandeira, brincadeira de rua brasileira em 3D e terceira pessoa. Dois times de 5 numa rua de bairro ao entardecer ou no ginásio Castelinho: entre no campo rival, pegue a bandeira (ou chinelo, camisa, bola) e volte sem ser pego; quem é pego fica colado até um colega salvar. Jogue com uma criança e bots, ou troque entre as cinco com RB e LB, R1 e L1. Parecido com pique-bandeira, bandeirinha e capture the flag.">
+<meta name="claude:search" content="Rouba-Bandeira, brincadeira de rua brasileira em 3D e terceira pessoa, em português. Dois times de 5: entre no campo rival, roube a bandeira (ou chinelo, bola, tocha) e volte sem ficar colado. De 1 a 4 jogadores em tela dividida, com controle, teclado, mouse, toque ou celular por QR code, offline ou online, e bots. Tem loja com moedas, replay, quatro mapas, modo claro e escuro. Parecido com pique-bandeira, bandeirinha e capture the flag.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/bandeira.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 </head>
-<body data-fase="menu">
-<canvas id="tela" aria-label="O campo de jogo em 3D"></canvas>
-<p id="carregando">Riscando o campo no asfalto...</p>
-
-<div id="jogando" hidden>
-  <div id="placar"><span class="p0"><b>Azul</b><i id="pl0">0</i></span><span class="p1"><i id="pl1">0</i><b>Vermelho</b></span></div>
-  <div id="time"><button id="ant" type="button" aria-label="Jogador anterior"></button><div id="chips"></div><button id="prox" type="button" aria-label="Próximo jogador"></button></div>
-  <button id="tat" type="button"></button>
-  <div id="rivais" aria-label="Rivais em jogo"><span id="dots"></span></div>
-  <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
-  <button id="abreCam" type="button" aria-label="Câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-  <canvas id="mapa" width="200" height="320" aria-hidden="true"></canvas>
-  <p id="fala" role="status"></p>
-  <div id="nomes" aria-hidden="true"></div>
-  <div id="seta" aria-hidden="true" hidden><i></i><b>Bandeira</b></div>
-  <div id="folego"><i></i><span>Fôlego</span></div>
-  <div id="botoes">
-  <button id="b2" type="button"><span>Trocar</span><kbd>E</kbd></button>
-  <button id="b3" type="button"><span>Passar</span><kbd>G</kbd></button>
-  <button id="b5" type="button"><span>Abaixar</span><kbd>C</kbd></button>
-  <button id="b4" type="button"><span>Pular</span><kbd>Espaço</kbd></button>
-  <button id="b1" type="button"><span>Bote</span><kbd>R</kbd></button>
-  </div>
-  <div id="alavanca" aria-hidden="true" hidden><i></i></div>
+<body>
+<canvas id="tela" tabindex="-1" aria-label="O campo de jogo em 3D"></canvas>
+<div id="carregando" role="status" aria-label="Carregando o jogo">
+  <p class="cgNome">Rouba-Bandeira</p>
+  <div class="cgCena" aria-hidden="true"><i class="cgLinha"></i><i class="cgCasa"></i><svg class="cgKid ladra" viewBox="0 0 100 130"><g class="cgCorpo"><g class="cgP1"><path d="M43 88L40 104L43 119" stroke="#b97a50" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><g class="cgP2"><path d="M57 88L56 104L60 119" stroke="#b97a50" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><path d="M35 76h30v17H35z" fill="#fff6e2"/><g class="cgB2"><path d="M38 60L26 70L32 81" stroke="#b97a50" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><rect x="33" y="52" width="34" height="32" rx="12" fill="#1f5fd0"/><path d="M33 65h34v6H33z" fill="#fff6e2" opacity=".85"/><circle cx="50" cy="32" r="22" fill="#b97a50"/><path d="M27 30a23 23 0 0 1 46 0c-6-8-13-10-23-10s-17 2-23 10z" fill="#2a1a14"/><circle cx="56" cy="33" r="3" fill="#1d1412"/><circle cx="67" cy="33" r="3" fill="#1d1412"/><path d="M55 43q6 7 13 0z" fill="#7c2f2a"/><g class="cgB1"><path d="M62 60L77 58L88 46" stroke="#b97a50" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="88" cy="46" r="6.500" fill="#b97a50"/></g><g class="cgBand"><path d="M88 46V-8" stroke="#c4a27c" stroke-width="4" stroke-linecap="round"/><path class="cgPano" d="M88-8q16 6 30 1t24 1v22q-12-6-24-2t-30 2z" fill="#dd3429" stroke="#fff6e2" stroke-width="2.500"/></g></g></svg><svg class="cgKid pega" viewBox="0 0 100 130"><g class="cgCorpo"><g class="cgP1"><path d="M43 88L40 104L43 119" stroke="#5f3b28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><g class="cgP2"><path d="M57 88L56 104L60 119" stroke="#5f3b28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><path d="M35 76h30v17H35z" fill="#fff6e2"/><g class="cgB2"><path d="M38 60L26 70L32 81" stroke="#5f3b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><rect x="33" y="52" width="34" height="32" rx="12" fill="#dd3429"/><path d="M33 65h34v6H33z" fill="#fff6e2" opacity=".85"/><circle cx="50" cy="32" r="22" fill="#5f3b28"/><path d="M27 30a23 23 0 0 1 46 0c-6-8-13-10-23-10s-17 2-23 10z" fill="#18100c"/><circle cx="56" cy="33" r="3" fill="#1d1412"/><circle cx="67" cy="33" r="3" fill="#1d1412"/><path d="M57 45q5-4 9 0" stroke="#7c2f2a" stroke-width="2.600" fill="none" stroke-linecap="round"/><g class="cgB1"><path d="M62 60L77 58L88 46" stroke="#5f3b28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="88" cy="46" r="6.500" fill="#5f3b28"/></g></g></svg><b class="cgFala a">Não me pegaaa!</b><b class="cgFala b">Ponto!</b></div>
+  <div class="cgTrilho" aria-hidden="true"><div id="cargaBarra"></div><div id="cargaBand"><svg viewBox="0 0 40 48"><path d="M8 46V4" stroke="#c4a27c" stroke-width="4" stroke-linecap="round"/><path d="M8 4q8 4 15 1t13 1v15q-6-3-13-1t-15 1z" fill="#dd3429" stroke="#fff6e2" stroke-width="2"/></svg></div></div>
+  <p id="cargaTexto">Riscando o campo...</p><p id="cargaDica"></p>
 </div>
 
-<section id="menu" hidden aria-labelledby="titulo"><form id="opcoes">
+<div id="jogando" hidden>
+  <div id="vistas"></div>
+  <div id="placar"><span class="p0"><b>Azul</b><em id="d0"></em><i id="pl0">0</i></span><span class="p1"><i id="pl1">0</i><em id="d1"></em><b>Vermelho</b></span></div>
+  <canvas id="mapa" width="200" height="320" aria-hidden="true"></canvas>
+  <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
+  <button id="abreCam" type="button" aria-label="Câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <div id="toque" hidden><button data-a="acao" type="button" tabindex="-1">Bote</button><button data-a="pula" type="button" tabindex="-1">Pular</button><button data-a="abaixa" type="button" tabindex="-1">Abaixar</button><button data-a="passa" type="button" tabindex="-1">Passar</button><button data-a="prox" type="button" tabindex="-1">Trocar</button><button data-a="zoa" type="button" tabindex="-1">Zoar</button><div id="alavanca" aria-hidden="true" hidden><i></i></div></div>
+  <button id="seloReplay" type="button" hidden><b>Replay</b><span>Aperte qualquer botão para pular</span></button>
+</div>
+<b id="grito" aria-hidden="true" hidden></b>
+
+<section id="abertura" class="lateral" hidden aria-labelledby="titulo">
   <h1 id="titulo">Rouba-Bandeira</h1>
-  <p>Entre no campo deles, roube o que estiver na roda e volte sem ninguém encostar em você.</p>
-  <fieldset><legend>Quem você controla</legend><div class="seg">
-    <label><input type="radio" name="modo" id="modo-eu" value="eu"><span>Só eu</span></label>
-    <label><input type="radio" name="modo" id="modo-troca" value="troca"><span>Troco de jogador</span></label>
-    <label><input type="radio" name="modo" id="modo-tudo" value="tudo"><span>O time todo</span></label></div><small id="aj-modo"></small></fieldset>
-  <fieldset><legend>Quando alguém é pego</legend><div class="seg">
-    <label><input type="radio" name="pego" id="pego-cola" value="cola"><span>Fica colado</span></label>
-    <label><input type="radio" name="pego" id="pego-volta" value="volta"><span>Volta ao campo</span></label></div><small id="aj-pego"></small></fieldset>
-  <fieldset><legend>O que roubar</legend><div class="seg itens">
-    <label><input type="radio" name="item" id="item-bandeira" value="bandeira"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2M6 3h13l-4 4.500 4 4.500H6"/></svg>Bandeira</span></label>
-    <label><input type="radio" name="item" id="item-chinelo" value="chinelo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-3 0-4-2-3.600-6S6.500 9 7.500 5.500 10.500 2 12 2s4 0 4.600 3.500-1.400 6.500-1 10.500S15 22 12 22zM8.600 14 12 7l3.400 7"/></svg>Chinelo</span></label>
-    <label><input type="radio" name="item" id="item-camisa" value="camisa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 7l2.500 4L7 9.500V21h10V9.500l2.500 1.500L22 7l-6-4c-1 2.600-7 2.600-8 0z"/></svg>Camisa</span></label>
-    <label><input type="radio" name="item" id="item-garrafa" value="garrafa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v4c0 2 3 2.500 3 6v8c0 1.500-.5 2-2 2H9c-1.500 0-2-.5-2-2v-8c0-3.500 3-4 3-6zM7 13h10M7 17h10"/></svg>Garrafa</span></label>
-    <label><input type="radio" name="item" id="item-bola" value="bola"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="m12 8 4 3-1.500 4.500h-5L8 11zM12 8V2.500M16 11l5-1.500M14.500 15.500l3 4.500M9.500 15.500l-3 4.500M8 11 3 9.500"/></svg>Bola</span></label>
-    <label><input type="radio" name="item" id="item-bone" value="bone"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16a8.500 8.500 0 0 1 17 0H3zM15 16c4 0 7 1 7 3H11M11.500 7.500V5.500"/></svg>Boné</span></label></div></fieldset>
-  <div class="dupla meio">
-  <fieldset><legend>Onde</legend><div class="seg">
-    <label><input type="radio" name="mapa" id="mapa-rua27" value="rua27"><span>Rua 27</span></label>
-    <label><input type="radio" name="mapa" id="mapa-castelinho" value="castelinho"><span>Castelinho</span></label></div></fieldset>
-  <fieldset><legend>Passe</legend><div class="seg">
-    <label><input type="radio" name="passe" id="passe-nao" value="nao"><span>Não</span></label>
-    <label><input type="radio" name="passe" id="passe-sim" value="sim"><span>Sim</span></label></div></fieldset>
-  </div>
-  <div class="dupla">
-  <fieldset><legend>Pontos</legend><div class="seg">
-    <label><input type="radio" name="pontos" id="pontos-1" value="1"><span>1</span></label>
-    <label><input type="radio" name="pontos" id="pontos-3" value="3"><span>3</span></label>
-    <label><input type="radio" name="pontos" id="pontos-5" value="5"><span>5</span></label></div></fieldset>
-  <fieldset><legend>Dificuldade</legend><div class="seg">
-    <label><input type="radio" name="dif" id="dif-facil" value="facil"><span>Fácil</span></label>
-    <label><input type="radio" name="dif" id="dif-medio" value="medio"><span>Médio</span></label>
-    <label><input type="radio" name="dif" id="dif-dificil" value="dificil"><span>Difícil</span></label></div></fieldset>
-  </div>
-  <button id="jogar" class="forte" type="submit">Jogar</button>
-  <button id="como" class="link" type="button">Como se joga</button>
-</form></section>
+  <p>5 contra 5. Roube, corra e não deixe ninguém encostar em você.</p>
+  <button id="jogaOff" class="forte" type="button">Offline<span>Neste aparelho, de 1 a 4 jogadores</span></button>
+  <button id="jogaOn" class="forte claro" type="button">Online<span>Com amigos, cada um na sua casa</span></button>
+  <div class="dupla"><button type="button" data-abre="loja">Loja <em class="moedas"><svg class="moeda" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c9860f"/><circle cx="12" cy="11" r="10" fill="#ffc93c"/><path d="M8 18V5h9l-2.500 3.200L17 11.500H9.800V18z" fill="#c9860f"/></svg><b></b></em></button><button type="button" data-abre="comoJoga">Como se joga</button></div>
+  <div class="dupla"><button class="tema" type="button"></button><button class="som" type="button"></button></div>
+</section>
 
-<section id="regras" class="cartaz" hidden aria-labelledby="tr"><h2 id="tr">Como se joga</h2>
-  <ol>
-    <li><b>Seu campo é seguro.</b> No campo dos rivais, qualquer um deles pode encostar e pegar você.</li>
-    <li><b>Roube a bandeira</b> (ou chinelo, camisa, garrafa, bola, boné) da roda no fundo e traga até passar a linha do meio: um ponto.</li>
-    <li><b>A roda da bandeira é área protegida.</b> Lá dentro ninguém pode colar você, pelo tempo que quiser.</li>
-    <li><b>Colou?</b> Fica parado até um colega encostar. Se o time inteiro colar, o ponto é do outro lado.</li>
-    <li><b>Drible e bote.</b> É o mesmo botão: no campo deles você escapa de lado, no seu você se joga para pegar.</li>
-    <li><b>Pular e abaixar.</b> Pule para escapar de um bote. Abaixe para escapar do braço de quem está em pé, por até 1 segundo.</li>
-    <li><b>Passe (opcional).</b> Ligue no menu ou na pausa. Só vale entre colegas no campo deles; se cair ou um rival cortar, a bandeira volta.</li>
-  </ol>
-  <table><thead><tr><th></th><th>Controle</th><th>Teclado</th><th>Celular</th></tr></thead><tbody>
-    <tr><th>Andar</th><td>Analógico</td><td>WASD</td><td>Lado esquerdo</td></tr>
-    <tr><th>Correr</th><td>RT / R2</td><td>Shift</td><td>Arraste mais longe</td></tr>
-    <tr><th>Pular</th><td>A / ✕</td><td>Espaço</td><td>Botão</td></tr>
-    <tr><th>Abaixar (segure)</th><td>B / ○</td><td>C</td><td>Botão</td></tr>
-    <tr><th>Drible ou bote</th><td>X / □</td><td>R</td><td>Botão</td></tr>
-    <tr><th>Trocar</th><td>LB RB / L1 R1</td><td>Q E ou 1 a 5</td><td>Trocar ou números</td></tr>
-    <tr><th>Passar ou pedir a bandeira</th><td>Y / △</td><td>G</td><td>Botão</td></tr>
-    <tr><th>Tática do time</th><td>Seta para cima</td><td>F</td><td>Botão Time</td></tr>
-    <tr><th>Girar câmera</th><td>Analógico direito</td><td>Mouse (V ajusta)</td><td>Lado direito</td></tr></tbody></table>
-  <button class="forte" id="entendi" type="button">Entendi</button></section>
+<section id="ajustes" class="lateral" hidden aria-labelledby="tAj">
+  <header class="topo"><h1 id="tAj">Ajustes</h1><button type="button" data-volta>Voltar</button></header>
+  <div class="grupo" id="g-mapa"><p class="rot" id="r-mapa">Escolha o mapa:</p><div class="opc" role="group" aria-labelledby="r-mapa"></div><small id="aj-mapa"></small></div>
+  <div class="grupo" id="g-item"><p class="rot" id="r-item">O que roubar:</p><div class="opc" role="group" aria-labelledby="r-item"></div><small id="aj-item"></small></div>
+  <div class="grupo" id="g-fogo"><p class="rot" id="r-fogo">Poder de fogo da tocha:</p><div class="opc" role="group" aria-labelledby="r-fogo"></div><small id="aj-fogo"></small></div>
+  <div class="grupo" id="g-modo"><p class="rot" id="r-modo">Quem você controla:</p><div class="opc" role="group" aria-labelledby="r-modo"></div><small id="aj-modo"></small></div>
+  <div class="grupo" id="g-pego"><p class="rot" id="r-pego">Quando alguém é pego:</p><div class="opc" role="group" aria-labelledby="r-pego"></div><small id="aj-pego"></small></div>
+  <div class="dupla meio"><div class="grupo" id="g-passe"><p class="rot" id="r-passe">Passe:</p><div class="opc" role="group" aria-labelledby="r-passe"></div><small id="aj-passe"></small></div><div class="grupo" id="g-pontos"><p class="rot" id="r-pontos">Pontos:</p><div class="opc" role="group" aria-labelledby="r-pontos"></div><small id="aj-pontos"></small></div></div>
+  <div class="grupo" id="g-dif"><p class="rot" id="r-dif">Escolha a dificuldade dos bots:</p><div class="opc" role="group" aria-labelledby="r-dif"></div><small id="aj-dif"></small></div>
+  <button type="button" class="link" data-abre="loja">Mais mapas, itens e roupas na loja</button>
+  <button id="irControles" class="forte" type="button">Escolher controles</button>
+</section>
 
-<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fv"></p><button id="deNovo" class="forte" type="button">Jogar de novo</button><button id="mudar" type="button">Mudar opções</button></section>
-<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="pausaCam" type="button">Câmera</button><button id="entradaBt" type="button">Jogar com: teclado</button><button id="itemBt" type="button">Roubar: bandeira</button><button id="passeBt" type="button">Passe: desligado</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Sair para o menu</button><p id="avisoPad" role="status"></p></section>
-<section id="camera" hidden aria-labelledby="tc"><h2 id="tc">Câmera</h2>
+<section id="conexao" class="tela" hidden aria-labelledby="tCo">
+  <header class="topo"><h2 id="tCo">Controles</h2><button type="button" data-volta>Voltar</button></header>
+  <div class="corpoTela"><div><p class="rot">Quem vai jogar:</p><div id="lugares" aria-live="polite"></div></div><div><p class="rot">Escolha com o que cada um joga:</p><div id="opcoesC"></div></div><div id="qrBox"></div></div>
+  <footer><p id="conexaoN"></p><button id="montar" class="forte" type="button">Montar os times</button></footer>
+</section>
+
+<section id="online" class="tela estreita" hidden aria-labelledby="tOn">
+  <header class="topo"><h2 id="tOn">Jogar online</h2><button type="button" data-volta>Voltar</button></header>
+  <div class="corpoTela" id="onPortas"><div class="porta"><h3>Criar uma sala</h3><p>Você escolhe os ajustes e passa o código para até 3 amigos.</p><button id="onCria" class="forte" type="button">Criar sala</button></div>
+  <div class="porta"><h3>Entrar numa sala</h3><p>Digite o código de 5 números que seu amigo passou.</p><output id="onCodigo" aria-label="Código digitado"></output><div id="onTeclado"></div></div></div>
+  <p id="onAviso" role="status"></p>
+</section>
+
+<section id="times" class="tela times" hidden aria-labelledby="tTi">
+  <header class="topo"><h2 id="tTi">Montar os times</h2><button type="button" data-volta>Voltar</button></header>
+  <p id="salaCod" hidden></p>
+  <div id="fichas"></div>
+  <footer><p id="timesN"></p><button type="button" data-abre="loja" class="lojaT">Loja</button><button id="comecar" class="forte soDono" type="button">Começar</button></footer>
+</section>
+
+<section id="comoJoga" class="tela" hidden aria-labelledby="tCj">
+  <header class="topo"><h2 id="tCj">Como se joga</h2><button type="button" data-volta>Voltar</button></header>
+  <div class="rola" tabindex="0" aria-label="Regras e botões"><p class="abre">Cada time guarda uma bandeira no fundo do próprio campo. Busque a deles e traga até passar a linha do meio: um ponto.</p>
+  <div id="regras"><article><h3>Seu campo é seguro</h3><p>No campo dos rivais, qualquer um deles pode encostar e pegar você.</p></article><article><h3>A roda é área protegida</h3><p>Lá dentro ninguém cola você, pelo tempo que quiser. Quem defende não pode pisar nela.</p></article><article><h3>Colou?</h3><p>Fica parado até um colega encostar. Time inteiro colado, ponto do outro lado.</p></article><article><h3>Drible e bote</h3><p>É o mesmo botão. No campo deles, você escapa de lado. No seu, você se joga para pegar.</p></article><article><h3>Pular e abaixar</h3><p>Pule por cima de um bote. Abaixe do braço de quem está em pé, por até 1 segundo.</p></article><article><h3>Zoar</h3><p>Segure o botão em qualquer lugar do campo, até colado. Os bots ficam com raiva, largam o posto para vir atrás e erram mais o bote.</p></article><article><h3>Passe</h3><p>Ligue nos Ajustes ou na pausa. Só vale entre colegas no campo deles. Se cair ou um rival cortar, a bandeira volta.</p></article><article><h3>Tática</h3><p>Mande os colegas atacar, defender ou equilibrar.</p></article><article><h3>Tocha olímpica</h3><p>Vem da loja com o poder de fogo. Com ela na mão, o botão do drible solta uma labareda: quem está perto recua, e o rastro em chamas ninguém atravessa.</p></article><article><h3>Moedas</h3><p>Toda partida até o fim rende moedas. Ganhar, roubar, pegar e salvar rendem mais. Troque na loja.</p></article></div>
+  <h3 class="sub">Botões</h3><div class="tabela" id="tabelaBotoes"></div><p class="miudo">No teclado e mouse, mexer o mouse gira a câmera. V troca a câmera e Esc pausa. No controle, o analógico direito gira a câmera. No celular, arraste o lado direito da tela.</p></div>
+</section>
+
+<section id="loja" class="tela" hidden aria-labelledby="tLo">
+  <header class="topo"><h2 id="tLo">Loja</h2><em class="moedas grande"><svg class="moeda" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c9860f"/><circle cx="12" cy="11" r="10" fill="#ffc93c"/><path d="M8 18V5h9l-2.500 3.200L17 11.500H9.800V18z" fill="#c9860f"/></svg><b></b></em><button type="button" data-volta>Voltar</button></header>
+  <p id="lojaAviso" role="status">Jogue partidas até o fim para ganhar moedas.</p><div class="rola" id="vitrine"></div>
+</section>
+
+<section id="mapear" class="cartaz" hidden aria-labelledby="tMa"><h2 id="tMa">Configurar controle</h2><p id="mapearQual"></p><p>Aperte no controle o botão para:</p><b id="mapearAcao"></b><div id="mapearPontos" aria-hidden="true"></div><button id="mapearPula" type="button">Deixar este como está</button><div class="dupla"><button id="mapearPadrao" type="button">Voltar ao padrão</button><button id="mapearSai" type="button">Cancelar</button></div></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><p id="pausaTexto" role="status"></p><button id="voltar" class="forte" type="button">Continuar</button><div class="dupla"><button type="button" data-abre="camera">Câmera</button><button type="button" data-abre="aparelhos">Trocar controles</button><button id="itemBt" class="soDono" type="button"></button><button id="passeBt" class="soDono" type="button"></button><button id="verReplay" type="button">Ver replay</button><button id="autoReplay" type="button"></button><button class="tema" type="button"></button><button class="som" type="button"></button><button id="ajudar" type="button"></button><button id="sair" type="button">Sair da partida</button></div></section>
+<section id="aparelhos" class="cartaz" hidden aria-labelledby="tAp"><h2 id="tAp">Trocar controles</h2><p>Só aparecem os aparelhos que estão conectados agora.</p><div id="aparelhosL"></div><button class="forte" type="button" data-volta>Pronto</button></section>
+<section id="camera" class="cartaz canto" hidden aria-labelledby="tc"><h2 id="tc">Câmera</h2>
   <fieldset><legend>Tipo de visão</legend><div id="visoes">
     <label><input type="radio" name="visao" id="v-costas" value="costas"><span>Atrás de você</span></label>
     <label><input type="radio" name="visao" id="v-cima" value="cima"><span>De cima</span></label>
@@ -106,11 +94,12 @@
   <label class="reg" for="camEixo"><span>Eixo (giro)</span><output id="oEixo" for="camEixo"></output><input id="camEixo" type="range" min="-180" max="180" step="1"></label>
   <label class="reg" for="camAng"><span>Ângulo (inclinação)</span><output id="oAng" for="camAng"></output><input id="camAng" type="range" min="10" max="89" step="1"></label>
   <label class="reg" for="camDist"><span>Distância</span><output id="oDist" for="camDist"></output><input id="camDist" type="range" min="4" max="40" step="0.5"></label>
-  <div class="pe"><button id="camPadrao" type="button">Padrão</button><button id="camPronto" class="forte" type="button">Pronto</button></div></section>
-<b id="grito" aria-hidden="true" hidden></b>
+  <div class="pe"><button id="camPadrao" type="button">Padrão</button><button id="camPronto" class="forte" type="button" data-volta>Pronto</button></div></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><p id="fimMoedas"><em class="moedas grande"><svg class="moeda" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c9860f"/><circle cx="12" cy="11" r="10" fill="#ffc93c"/><path d="M8 18V5h9l-2.500 3.200L17 11.500H9.800V18z" fill="#c9860f"/></svg><b></b></em> <span></span></p><div id="fimTabela"></div><button id="deNovo" class="forte soDono" type="button">Jogar de novo</button><div class="dupla soDono"><button id="trocar" type="button">Mudar os times</button><button id="fimAj" type="button">Ajustes</button></div><button type="button" data-abre="loja">Ir para a loja</button><p class="soVisita">Esperando quem criou a sala.</p><button id="saiSala" class="soVisita" type="button">Sair da sala</button></section>
 <noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
 <script type="module">
-import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
+const vai = p => { document.getElementById('cargaBarra').style.transform = `scaleX(${p})`; document.getElementById('cargaBand').style.transform = `translateX(${p * 100}%)`; };
+vai(.12); import('three').then(() => { vai(.45); return import('./js/jogo.js'); }).catch(e => { console.error(e); const c = document.getElementById('cargaTexto'); c.closest('#carregando').hidden = false; c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
 </script>
 </body>
 </html>
